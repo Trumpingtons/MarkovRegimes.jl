@@ -192,7 +192,10 @@ directions): `reps` series simulated from the AR(p) fitted under the null, its f
 from the sample's mean and standard deviation as in the authors' programs, each refitted and tested with
 the same directions h. Its errors are Gaussian, as in the article, or with `errors = :residuals` the
 residuals of the null fit drawn with replacement, which keeps their tails: daily returns have fatter
-tails than the Gaussian, and Gaussian errors then understate the spread of the statistics. Neither
+tails than the Gaussian, and Gaussian errors then understate the spread of the statistics. The residuals
+also keep the spread of any regimes of the variance, which then show only through their persistence:
+the residual bootstrap tells fat-tailed errors from such regimes poorly, and has little power against
+them. Neither
 reproduces volatility clustering (GARCH), which the test of a switch in the variance detects as
 persistent variation of the variance. The bootstrap series are tested in parallel on the threads Julia
 was started with (`julia --threads=auto`); the series are drawn in the same order whatever the number of

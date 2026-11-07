@@ -1,7 +1,7 @@
 authors = ["Antonio Saragga Seabra"]
 name = "MarkovRegimes"
 uuid = "2719bbb3-7917-40f7-a51e-31fc09a570bb"
-version = "0.1.1"
+version = "0.1.2"
 
 [compat]
 Distributions = "0.25"
