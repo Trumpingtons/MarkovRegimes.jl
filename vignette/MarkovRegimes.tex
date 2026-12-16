@@ -1,34 +1,40 @@
 % Vignette of the Pollis method MarkovRegimes
 % Compile with: julia -e 'using PollisTeX; display(compile("MarkovRegimes.tex"))'
-\input{vignette_style}
-\renewcommand{\vignetteauthor}{Antonio Saragga Seabra}
-\renewcommand{\vignettedate}{6 November 2026}
-\renewcommand{\vignettelicense}{MIT}
+\documentclass{pollis}
+\title{Markov switching models: tests of one regime\\ against two, estimation, and the dating of the regimes}
+\subtitle{Hansen's standardized LR test, Carrasco, Hu and Ploberger's optimal tests and Hamilton's estimates and dates of the regimes, reproduced on US GNP, for any series of growth rates or returns.}
+\kicker{Markov regimes}
+\series{New Methods}
+\author{Antonio Saragga Seabra}
+\date{6 November 2026}
+\license{MIT}
+\credit{A Pollis method, tested against the published tables on the published data.}
+
+\setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\nmhead{Markov regimes}
-  {Markov switching models: tests of one regime\\ against two, estimation, and the dating of the regimes}
-  {Hansen's standardized LR test, Carrasco, Hu and Ploberger's optimal tests and Hamilton's estimates and dates of the regimes, reproduced on US GNP, for any series of growth rates or returns.}
+\maketitle
 
-\factsheet
-  {\nmcite{Han1992a}{Hansen (1992)}: Tables I--III, V, VI, VIII, IX; the \nmcite{Han1996a}{Hansen (1996a)} erratum: Tables III, VI, X. \nmcite{CHP2014a}{Carrasco, Hu and Ploberger (2014)}: Table III; supplement, Tables A-I to A-III. \nmcite{Ham1989a}{Hamilton (1989)}: Tables I and II, and the filtered and smoothed probabilities printed by his program for the article. US real GNP, 1951--1984 and 1951--2010: \fn{gnp82} and \fn{gnpc96} of PollisDatasets, the files of the authors' replication programs as kept in MSTest.}
-  {MarSwitching.jl estimates Markov switching models but has no test of the number of regimes; this package writes its own likelihoods and filters, and the derivatives of the null model.}
-  {\package{MarkovRegimes}{https://github.com/Trumpingtons/MarkovRegimes.jl}}
-  {1,303 printed values: 1,259 tested and all pass, the exact ones to every digit, the simulated ones within 0.03. The other 44 are shown below, each with its reason. Against MSTest, every statistic agrees to the digits published, and the smoothed probabilities where they are computed alike.}
+\begin{factsheet}
+\fact{Tested against}{\nmcite{Han1992a}{Hansen (1992)}: Tables I--III, V, VI, VIII, IX; the \nmcite{Han1996a}{Hansen (1996a)} erratum: Tables III, VI, X. \nmcite{CHP2014a}{Carrasco, Hu and Ploberger (2014)}: Table III; supplement, Tables A-I to A-III. \nmcite{Ham1989a}{Hamilton (1989)}: Tables I and II, and the filtered and smoothed probabilities printed by his program for the article. US real GNP, 1951--1984 and 1951--2010: \fn{gnp82} and \fn{gnpc96} of PollisDatasets, the files of the authors' replication programs as kept in MSTest.}
+\fact{Missing in Julia}{MarSwitching.jl estimates Markov switching models but has no test of the number of regimes; this package writes its own likelihoods and filters, and the derivatives of the null model.}
+\fact{Package}{\package{MarkovRegimes}{https://github.com/Trumpingtons/MarkovRegimes.jl}}
+\fact{Result}{1,303 printed values: 1,259 tested and all pass, the exact ones to every digit, the simulated ones within 0.03. The other 44 are shown below, each with its reason. Against MSTest, every statistic agrees to the digits published, and the smoothed probabilities where they are computed alike.}
+\end{factsheet}
 
-\nmsection{The problem}
+\section{The problem}
 Does US GNP growth switch between two regimes, as \nmcite{Ham1989a}{Hamilton (1989)} proposed, or is a one-regime AR(4) enough? Under the null the difference between the regimes is zero, the transition probabilities p and q are not identified, and the scores of the switching parameters are identically zero. The likelihood ratio has no chi-squared limit. Hansen bounds its distribution on a grid of the parameters not identified; Carrasco, Hu and Ploberger build tests that need only the estimates under the null.
 
-\nmsection{The methods}
-\nmsub{Hansen's standardized LR statistic}
+\section{The methods}
+\subsection{Hansen's standardized LR statistic}
 Let $\alpha=(\beta,\gamma)$ hold the switching parameters $\beta$ (mud, and for Models A and B also phi2d) and $\gamma=(p,q)$. For each $\alpha$ on a grid the other parameters are concentrated out by maximum likelihood. With $q_t(\alpha)$ the difference from the AR(4) in the log likelihood of observation $t$,
 \[
 \mathrm{LR}^*_n=\sup_\alpha \frac{\sum_t q_t(\alpha)}{V_n(\alpha)^{1/2}},\qquad V_n(\alpha)=\sum_t\bigl(q_t(\alpha)-\bar q(\alpha)\bigr)^2 .
 \]
 The p-values follow the erratum's method (3'): 1,000 draws of $\sup_\alpha\sum_{k=0}^{M}\sum_t \tilde q_t(\alpha)u_{t+k}/\sqrt{1+M}$, $u_t$ standard normal, $\tilde q_t$ the demeaned $q_t$ over $V_n^{1/2}$, Bartlett bandwidth $M=0,\dots,4$. mud runs over 0.1, \dots, 2; p and q over Grid~1 (0.2 to 0.8 by 0.2) to Grid~5 (0.1 to 0.9 by 0.05). Estimates are exact maximum likelihood with White's standard errors \nmcite{Whi1980a}{(White 1980)}, on 1952:2--1984:4, $n=131$.
 
-\nmsub{Carrasco, Hu and Ploberger's supTS and expTS}
+\subsection{Carrasco, Hu and Ploberger's supTS and expTS}
 Under the null the AR(4) is fitted by least squares. For a direction $h$ of the switching parameters and the autocorrelation $\rho$ of the regimes, with $l_t$ and $m_t$ the first and second derivatives of the log likelihood of observation $t$,
 \[
 \mu_{2,t}=\tfrac12 h'(m_t+l_tl_t')h+\sum_{s<t}\rho^{\,t-s}h'l_tl_s'h,\qquad
@@ -36,11 +42,11 @@ Under the null the AR(4) is fitted by least squares. For a direction $h$ of the 
 \]
 $\varepsilon_t$ the residual of $\mu_{2,t}$ on the scores. supTS is the largest $\tfrac12\max(\mathrm{TS},0)^2$, and expTS the mean of $\sqrt{2\pi}\,e^{(\mathrm{TS}-1)^2/2}\,\Phi(\mathrm{TS}-1)$, over $\rho=-0.7,\dots,0.7$ by 0.01. A switch in the mean has $h=(1,0,\dots)$; a switch in the mean and the variance, 100 random directions, drawn here with a fixed seed. The p-values come from 3,000 parametric bootstrap samples. The details the article leaves open follow the authors' GAUSS programs.
 
-\nmsub{The functions}
+\subsection{The functions}
 {\sloppy Hansen: \fn{standardized\_lr(data, model)} and \fn{lr\_pvalues}, LR* and its p-values, for \fn{:hamilton} (the mean switches), \fn{:intercept}, \fn{:modelA} or \fn{:modelB} (the intercept and phi2 switch); \fn{ar\_estimates}, \fn{hamilton\_estimates}, \fn{intercept\_estimates} and \fn{switching\_estimates}, the estimates of Tables I, II, V and VIII; \fn{wald\_tests}, Table IX. Each takes a vector of growth rates or returns, or a table and the \fn{column} of its levels; the AR order \fn{p}; and the grids: \fn{mud}, the difference between the regimes, by default 0.1 to 2 standard deviations of the series, and \fn{grids} of p and q, by default \fn{durationgrid()}, 0.2 to 0.99, regimes expected to last 1.25 to 100 periods, or Hansen's Grids 1 to 5, or any range of probabilities. The article's tables pass Hansen's own grids, \fn{mud = 0.1:0.1:2.0} and \fn{grids = 1:3} for Table III. Carrasco, Hu and Ploberger: \fn{nullfit}, the AR(p) under the null; \fn{chptest(x; switching)}, supTS and expTS of any series, AR order and switching parameters; \fn{chpbootstrap}, with their p-values, from Gaussian errors or, with \fn{errors = :residuals}, the residuals resampled; \fn{lower} and \fn{bound}, the range of $\rho$; \fn{asymptoticvalues} and \fn{empiricalvalues}, critical values; \fn{msfit}, the switching AR(4); \fn{table3mean} to \fn{tableA3}, the published tables. Hamilton: \fn{filtered\_probabilities} and \fn{smoothed\_probabilities}, the probabilities of the two regimes at each period, A the regime of the higher mean, for \fn{:hamilton}, \fn{:intercept} or \fn{:meanvariance} (Hamilton's model with a switching variance, \fn{meanvariance\_estimates}); \fn{regime\_spells}, the spells A, B, A, \dots\ with their first and last periods, dated by any column of the data; \fn{turning\_points}, Table II. \fn{growth(table, column)} gives 100 times the first difference of the log of a column of levels.\par}
 
-\nmsection{What the tests show}
-\nmsub{All targets}
+\section{What the tests show}
+\subsection{All targets}
 \begin{valuetable}{@{}lXrrc@{}}
 \textbf{Source} & \textbf{Value} & \textbf{Published} & \textbf{Julia} & \\\midrule
 H, Table I & AR(4): 12 estimates and SEs, log likelihood, all to every digit & $-183.669$ & $-183.669$ & \ok\\
@@ -82,7 +88,7 @@ M, program & 262 full-sample smoothed probabilities, all to every digit & 0.9681
 \end{valuetable}
 H: \nmcite{Han1992a}{Hansen (1992)} and its erratum; C: \nmcite{CHP2014a}{Carrasco, Hu and Ploberger (2014)} and its supplement; M: \nmcite{Ham1989a}{Hamilton (1989)}, and the output of his GAUSS program for the article (\fn{EXAMPLE1.OUT} of \fn{Markov1.zip}, on his web page). The rows marked \no\ are the 44 values not tested.
 
-\nmsub{Where they differ}
+\subsection{Where they differ}
 \emph{Exact values.} The tests allow none of them to be off; 10 are, each from an exact maximum. In Hansen's tables, by one in the last digit: the SE of mu in Table II is 0.46579; Table V's p = 0.91254 and q = 0.66821 (at Hansen's 0.912 and 0.669 the log likelihood is 0.00013 lower); Model B, Grid 2 gives 3.55558 from three different starts. Hansen's numerical optimizer and Hessian are the likely cause. In Carrasco, Hu and Ploberger's supplement, the estimates are exact but six standard errors are off by 1 to 6 in the third decimal: GAUSS's CML took numerical derivatives, and its 1984 sigma, 0.061, is the plain inverse Hessian (0.0607) rather than the QML sandwich of every other value. Hamilton's Table I is not at the maximum: its log likelihood is $-181.2638$, against $-181.2634$ at the estimates of Hansen's Table II, of Hamilton's own program (1991) and of this package. Four estimates differ in the last digit or more (a0 $-0.3577$ against $-0.3588$, p .9049 against .9041), and his standard errors, from the Hessian at his point, by up to 34 in the last digit; at the maximum, \fn{covariance = :hessian} gives his program's standard errors to its digits (a0 0.2645, p 0.0377).
 
 \emph{Simulated values.} The tests allow 0.03. Hansen's p-values come from 1,000 draws, about 0.015 of noise per run, and his two runs differ by up to 0.07 (VI, Grid 5: 0.32 and 0.39). The 14 off by more:
@@ -100,10 +106,10 @@ Twelve are erratum p-values of Tables III and VI, all above ours; the erratum's 
 
 For Carrasco, Hu and Ploberger, expTS with a switch in the variance averages over 100 random directions, which GAUSS's generator cannot reproduce. Only the angle of $h$ counts, and the average is carried by the few cells near the best angle, where $e^{\mathrm{TS}^2/2}$ is largest: in 2010 the best cell is worth tens of thousands, the average about 240. With MSTest's 100 directions in place of ours (below) the same code gives 312.44; supTS moves only from 14.31 to 14.33. The 99\% quantiles of Table A-I are the top 1\% of 10,000 or 100,000 heavy-tailed draws, which vary by 0.1 to 0.4 from one set of draws to another.
 
-\nmsub{One sample choice}
+\subsection{One sample choice}
 The constrained model of Hansen's Table VIII is an AR(2). Its published estimates and likelihood are reproduced only on the AR(2) sample, 1951:4--1984:4 ($n=133$); on the AR(4) sample the likelihood is $-174.893$, not $-176.990$. Footnote 9 suggests the reason: earlier versions of the paper used an AR(2).
 
-\nmsection{Dating the regimes}
+\section{Dating the regimes}
 Given two regimes, A (the higher mean) and B, the questions are when each held. Hamilton's filter gives the probability of each regime at period $t$ given the data up to $t$; it runs over the $2^{p+1}$ states $(s_t,\dots,s_{t-p})$, since the AR terms carry the lagged regimes, and its states also give the $k$-period smoother, $s_{t-k}$ given the data to $t$. The full-sample smoother conditions on all the data; here it is \nmcite{Kim1994a}{Kim's (1994)} backward recursion on the same $2^{p+1}$ states, which gives Hamilton's full-sample smoother. A period is in B when its smoothed probability of B exceeds 0.5, Hamilton's rule, and each run of periods is a spell:
 \begin{valuetable}{@{}lllll@{}}
 \textbf{NBER} & \textbf{Hamilton, Table II} & \textbf{Julia} & \textbf{MSTest \fn{St}} & \textbf{Julia at MSTest's estimates}\\\midrule
@@ -118,7 +124,7 @@ Given two regimes, A (the higher mean) and B, the questions are when each held. 
 The spells A between them run from 2 quarters (1980:IV--1981:I) to 34 (1961:I--1969:II). The article's text agrees too: in 1956:II the four-period smoother gives 0.405 for B and the full sample 0.153 (printed .40 and .15), the largest gap between the two. Its average gap, .016, and the expected length of A, 10.5 quarters, come from its own estimates; at the maximum they are 0.015 and 10.4. On the last 500 daily returns of the S\&P 500 ($p=1$), \fn{regime\_spells(x, :meanvariance; p = 1)} finds a calm regime A (standard deviation 0.71\%) and a turbulent B (2.30\%, a lower mean): 19 spells, 39 days in B.
 
 \newpage
-\nmsub{Against MSTest}
+\subsection{Against MSTest}
 The R package MSTest 0.1.9 \nmcite{RD2024a}{(Rodriguez-Rondon and Dufour 2024)}, from which the data come, implements both tests. On the same data:
 \begin{valuetable}{@{}Xrrr@{}}
 \textbf{Value} & \textbf{Published} & \textbf{MSTest} & \textbf{Julia}\\\midrule
@@ -128,25 +134,25 @@ Hansen, switching intercept, Grid 2: LR* (p-value, $M=0$) & 1.95 (0.46; 0.49) & 
 \end{valuetable}
 Carrasco, Hu and Ploberger's statistics agree to the four decimals MSTest prints; Hansen's LR* by 0.0006, from different optimizers. The p-values, each from its own 1,000 draws, lie between Hansen's 1992 run (0.46) and his erratum (0.49). MSTest 0.1.9 has three errors in the switch in the mean and variance, which its author fixed in the development version (0.1.9.9012); its values for that test are left out. The development version draws its 100 directions from R's generator with the seed 2938438; reproduced in R and given to this package's code, they give supTS 1.924 and 14.33, expTS 1.006 and 312.44, beside ours 1.927 and 14.31, 1.071 and 241.35. For the regimes, MSTest's \fn{MSARmdl} estimates Hamilton's model by EM from 20 random starts: it stops at a log likelihood of $-181.2656$ (mu1 1.1636, p 0.9026), even with tolerances of $10^{-12}$, short of the maximum, $-181.2634$; the likelihood is the same, as our code gives $-181.26555$ at its estimates. Its smoothed probabilities, \fn{St}, are Kim's smoother on the regime of each period alone, two states, which our filter reproduces at its estimates to 0.0005. With the lagged regimes of Hamilton's model that is an approximation: the exact smoother on the $2^{p+1}$ states differs from it by up to 0.35 (1957:I, where it gives A 0.17 and MSTest 0.52), and dates three recessions differently (the table above); at MSTest's own estimates the exact smoother gives Hamilton's Table II. With a switching variance MSTest reaches $-179.13$ where regime 2 lasts a single quarter (its p is 0.00004, and 0 at the maximum along that path); \fn{meanvariance\_estimates} and Carrasco, Hu and Ploberger's \fn{msfit} keep the persistent regimes, at $-179.92$.
 
-\nmsection{How the two tests differ}
+\section{How the two tests differ}
 None of Hansen's four models lets the variance switch: Hamilton's model switches the mean, the switching intercept model the intercept, and Models A and B the intercept and phi2, with independent regimes ($q=1-p$) in Model A. On the last 500 daily returns of the S\&P 500 (\fn{sp500} of PollisDatasets, $p=1$), Hansen's switching intercept test gives LR* 1.52 with p-values of 0.50 to 0.62, and Carrasco, Hu and Ploberger's test of a switch in the mean alone supTS 1.60 with a p-value of 0.10: neither finds two means. Their test of a switch in the mean and the variance gives supTS 16.7, with a p-value of 0.00 from Gaussian errors but 0.43 from the residuals (see Daily and monthly data). Even with the variance switching in both, four differences would remain.
 
-\nmsub{What each test estimates}
+\subsection{What each test estimates}
 Hansen fits the two-regime model at every point of a grid of the parameters the null leaves unidentified (the difference between the regimes, p and q), the other parameters estimated by maximum likelihood at each point; a variance difference would add one more dimension to the grid. Carrasco, Hu and Ploberger fit only the one-regime model: their statistic comes from its first and second derivatives, and the two-regime model is never estimated. On GNP, Hansen's Table X takes 23 seconds here; Carrasco, Hu and Ploberger's statistics, a fraction of a second.
 
-\nmsub{How exact the p-values are}
+\subsection{How exact the p-values are}
 Hansen bounds the distribution of LR* without deriving it (his Theorem 1), so his p-values are conservative: the test rejects less often than its nominal size, and part of its lack of power comes from the bound, not from the model. Carrasco, Hu and Ploberger derive the asymptotic distribution of their statistics, the bootstrap gives p-values of the right size, and the tests are asymptotically optimal against local alternatives, expTS maximizing a weighted average power.
 
-\nmsub{What a rejection says}
+\subsection{What a rejection says}
 Hansen's alternative is a two-regime Markov switching model. Carrasco, Hu and Ploberger's is wider: parameters that vary at random with serial dependence $\rho$ ($\rho=p+q-1$ for a two-regime chain), which also covers three regimes or parameters that drift continuously. Their rejection says that the parameters are not constant and that their variation is persistent, not that there are exactly two regimes.
 
-\nmsub{Grids and scale}
+\subsection{Grids and scale}
 Hansen's statistic depends on the grid of the difference between the regimes, which must suit the scale of the data: 0.1 to 2 fits GNP growth in per cent, not daily returns, hence the default here of 0.1 to 2 standard deviations of the series. Carrasco, Hu and Ploberger need a grid of $\rho$ only, and a direction $h$; the size of the switch does not enter, as the test looks at small departures from constant parameters. Regimes more persistent than $\rho=0.7$ lie outside the default grid, which lowers the power against them; \fn{bound = 0.98} uses the wider grid of their supplement's Table A-I, and \fn{bound = 0.99, lower = 0.0} only persistent regimes, $\rho = 1 - 1/d_A - 1/d_B$ from 0 to 0.99, up to regimes of about 200 periods each. Hansen's Grids 1 to 5 stop at $p, q = 0.925$, regimes of 13 periods at most; the default grid, \fn{durationgrid()}, reaches 0.99, regimes of 100 periods, and \fn{durationgrid(d)} takes any expected durations \fn{d}.
 
-\nmsub{In practice}
+\subsection{In practice}
 Carrasco, Hu and Ploberger's tests detect persistent parameter variation of any shape, at little cost and with the right size; Hansen's tests the two-regime model itself, at a high cost and conservatively. Carrasco, Hu and Ploberger's Tables I and II compare the powers of the two by simulation; they are not reproduced here.
 
-\nmsection{Daily and monthly data}
+\section{Daily and monthly data}
 Nothing in the package assumes quarterly data: the series is any vector of growth rates or returns, the dates any column, and the grids are set in periods. Three things change with the frequency.
 
 \emph{Fat tails.} Both tests take Gaussian errors under the null. Daily returns are far from it: the residuals of the AR(1) of the S\&P 500 above have a kurtosis of 19. A switch in the variance mixes two normals, which makes tails fatter, so the test of a switch in the variance also responds to fat tails with constant parameters. \fn{chpbootstrap(x; errors = :residuals)} draws the bootstrap errors from the residuals of the null fit, which keeps their tails: on these returns supTS 16.7 has a p-value of 0.00 from Gaussian errors and 0.43 from the residuals (0.44 with $\rho$ from 0 to 0.99), while the test of a switch in the mean alone gives 0.10 and 0.11. The rejection rests on the fat tails, which fat-tailed errors with constant parameters and regimes of the variance both produce, and the residual bootstrap cannot tell the two apart: its residuals keep the spread of the regimes too, so a switch in the variance shows only through its persistence, and the test has little power against it. On 500 periods simulated from two persistent regimes (means 0.5 and $-1$, standard deviations 0.8 and 2, each kept with probability 0.95 and 0.90), the test of a switch in the mean and the variance, with $\rho$ from 0 to 0.99, has a p-value of 0.00 from Gaussian errors and 0.46 from the residuals. A low Gaussian p-value with a high residual one says that the tails are fat, not where they come from.
@@ -155,7 +161,7 @@ Nothing in the package assumes quarterly data: the series is any vector of growt
 
 \emph{Persistence and length.} Regimes of daily data last hundreds of days, so the grids reach 0.99 (above), and long series make the bootstrap the costly step, which therefore runs in parallel (below).
 
-\nmsection{Running in parallel}
+\section{Running in parallel}
 \fn{chpbootstrap} tests its bootstrap series on the threads Julia was started with (\fn{julia --threads=auto}, the default of Pollis' Julia REPL). Four choices keep its results exact and its threads busy.
 
 \emph{The draws stay serial.} A random number generator shared by threads gives draws that depend on which thread asks first, and one generator per thread gives draws that depend on the number of threads. Here one StableRNG draws every series, one after another, in blocks of 256; only the tests of a block run in parallel, each series in its own column of the block. The bootstrap statistics are then the same, to the last bit, on one thread or on ten, and so are the p-values. Drawing is cheap beside testing, so little is lost by keeping it serial, and the blocks keep the memory small for long series.
@@ -168,17 +174,17 @@ Nothing in the package assumes quarterly data: the series is any vector of growt
 
 On a laptop with 10 cores (4 fast and 6 slow), 3,000 bootstrap series of the 500 returns take 7.9 seconds on one thread and 2.3 on ten, 3.4 times faster: the slow cores do about half the work of the fast ones, and the drawing of each block is not shared. \fn{table3pvalues} runs in parallel through \fn{chpbootstrap}; the other functions run on one thread: Hansen's grid searches and p-values, \fn{empiricalvalues}, and the filters and smoothers of the regimes.
 
-\nmsection{Still open}
+\section{Still open}
 A bootstrap from a one-regime model with GARCH errors, which would separate regimes of the variance from volatility clustering, is not offered. Hansen's Tables IV and VII (Monte Carlo runs of 50 trials), his CPU hours and LM stability test, and Carrasco, Hu and Ploberger's Tables I and II (sizes and powers) are not reproduced. Nothing found explains why the erratum's Table VI p-values sit above both Hansen's 1992 run and ours. Hansen's Table X, both models on all four grids, takes 23 seconds here; its Model B, Grid 4 alone took 15.9 CPU hours in the erratum.
 
-\nmsection{Further considerations}
+\section{Further considerations}
 \begin{itemize}
   \item \textbf{A limit of the dating.} With a switching variance the likelihood has several maxima, one of them a regime of single periods; \fn{meanvariance\_estimates} starts from Hamilton's estimates and from a split of the variance, and keeps the larger maximum. The 0.5 cutoff is Hamilton's; few of his smoothed probabilities lie between 0.3 and 0.7, so on GNP the dates hardly depend on it.
   \item \textbf{A limit.} The distribution of LR* is only bounded, so its p-values are conservative and depend on the grid, as Table VI shows. Hansen's test covers his four models, none of which lets the variance switch; \fn{switching\_estimates} and \fn{wald\_tests} keep the AR(4) of his Table VIII. supTS and expTS are optimal against local alternatives, and expTS with random directions is reproducible only with the same draws: a fine grid of angles would make it so.
   \item \textbf{An extension.} The tests of \nmcite{Han1996b}{Hansen (1996b)}, or MSTest's Monte Carlo tests, each tested against a published table; the likelihoods could be offered to MarSwitching.jl.
 \end{itemize}
 
-\nmsection{References}
+\section{References}
 {\footnotesize\sloppy
 \nmref{Han1992a}{Hansen, B. E. (1992). The likelihood ratio test under nonstandard conditions: Testing the Markov switching model of GNP. \emph{Journal of Applied Econometrics} 7(S1), S61--S82. \nmdoi{10.1002/jae.3950070506}}
 \nmref{Han1996a}{Hansen, B. E. (1996a). Erratum: The likelihood ratio test under nonstandard conditions: Testing the Markov switching model of GNP. \emph{Journal of Applied Econometrics} 11(2), 195--198. \href{https://doi.org/10.1002/(SICI)1099-1255(199603)11:2\%3C195::AID-JAE375\%3E3.0.CO;2-2}{\color{pblue}doi:10.1002/(SICI)1099-1255(199603)\allowbreak 11:2<195::AID-JAE375>3.0.CO;2-2}}
@@ -190,5 +196,5 @@ A bootstrap from a one-regime model with GARCH errors, which would separate regi
 \nmref{Whi1980a}{White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. \emph{Econometrica} 48(4), 817--838. \nmdoi{10.2307/1912934}}
 }
 
-\nmcredit
+\makecredit
 \end{document}
